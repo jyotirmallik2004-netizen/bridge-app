@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bridge | Future of Ed-Tech</title>
+    <style>
+        :root {
+            /* Futuristic Tech Theme */
+            --primary: #4f46e5;      /* Indigo */
+            --primary-dark: #312e81; /* Deep Indigo */
+            --accent: #06b6d4;       /* Cyan */
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text-main: #0f172a;
+            --text-sub: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            padding-bottom: 90px;
+            overflow-x: hidden;
+        }
+
+        .hidden { display: none !important; }
+        .fade-in { animation: fadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- 1. LOGIN SCREEN --- */
+        #login-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 20px; color: white;
+        }
+        .login-glass {
+            background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(15px);
+            padding: 40px 30px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.2);
+            width: 100%; max-width: 340px; text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        .login-input {
+            width: 100%; padding: 16px; margin: 25px 0; border: none; border-radius: 12px;
+            font-size: 1.1rem; text-align: center; outline: none; background: rgba(255,255,255,0.9);
+        }
+        .btn-glow {
+            width: 100%; padding: 16px; background: var(--accent); color: white;
+            border: none; border-radius: 12px; font-weight: 800; font-size: 1.1rem;
+            cursor: pointer; box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+
+        /* --- 2. HEADER --- */
+        header {
+            background: var(--surface); padding: 15px 20px;
+            position: sticky; top: 0; z-index: 100;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+        }
+        .xp-pill {
+            background: #ecfeff; color: var(--primary-dark); padding: 6px 14px;
+            border-radius: 50px; font-weight: 800; font-size: 0.9rem; border: 1px solid var(--accent);
+            box-shadow: 0 2px 10px rgba(6, 182, 212, 0.1);
+        }
+        .logout-link {
+            font-size: 0.7rem; color: var(--danger); text-decoration: underline; cursor: pointer; display: block; margin-top: 2px;
+        }
+
+        /* --- 3. UI COMPONENTS --- */
+        .container { padding: 20px; max-width: 600px; margin: 0 auto; }
+        
+        .section-header {
+            font-size: 0.8rem; font-weight: 900; color: var(--text-sub);
+            text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 20px;
+            display: flex; align-items: center; gap: 8px;
+        }
+
+        /* News Cards */
+        .news-card {
+            background: var(--surface); border-radius: 18px; padding: 20px; margin-bottom: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02); border-left: 5px solid var(--accent);
+            cursor: pointer; transition: transform 0.2s; position: relative; overflow: hidden;
+        }
+        .news-card:active { transform: scale(0.98); }
+        .tag { font-size: 0.65rem; font-weight: 900; color: var(--primary); background: #e0e7ff; padding: 4px 8px; border-radius: 6px; }
+
+        /* Micro-Cases */
+        .case-card {
+            background: var(--surface); border-radius: 20px; overflow: hidden; margin-bottom: 20px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05);
+        }
+        .case-head {
+            background: #1e293b; color: white; padding: 15px; font-weight: 700;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .case-body { padding: 20px; line-height: 1.6; color: var(--text-sub); font-size: 0.95rem; }
+
+        /* Roadmap Cards */
+        .roadmap-card {
+            background: linear-gradient(135deg, #1e1b4b, #312e81); color: white;
+            border-radius: 20px; padding: 25px; margin-bottom: 20px; position: relative; overflow: hidden;
+            box-shadow: 0 10px 30px rgba(49, 46, 129, 0.3); border: 1px solid rgba(255,255,255,0.1);
+        }
+        .roadmap-card::after {
+            content: "COMING SOON"; position: absolute; top: 15px; right: 15px;
+            background: rgba(255,255,255,0.15); font-size: 0.6rem; padding: 4px 8px; border-radius: 4px; font-weight: bold;
+        }
+
+        /* Quiz UI */
+        .domain-scroll {
+            display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none;
+        }
+        .chip {
+            background: white; border: 1px solid #cbd5e1; padding: 10px 18px;
+            border-radius: 30px; white-space: nowrap; font-size: 0.85rem; font-weight: 700;
+            color: var(--text-sub); transition: all 0.2s;
+        }
+        .chip.active { background: var(--text-main); color: white; border-color: var(--text-main); transform: scale(1.05); }
+
+        .q-card {
+            background: var(--surface); border-radius: 24px; padding: 25px;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); margin-top: 15px; text-align: center;
+        }
+        .opt-btn {
+            display: block; width: 100%; padding: 16px; margin: 10px 0;
+            background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 14px;
+            font-weight: 600; text-align: left; cursor: pointer; color: #475569;
+        }
+        .opt-btn.correct { background: #dcfce7; border-color: var(--success); color: #15803d; }
+        .opt-btn.wrong { background: #fee2e2; border-color: var(--danger); color: #b91c1c; }
+
+        /* Leaderboard */
+        .lb-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px; border-bottom: 1px solid #f1f5f9; background: white;
+        }
+        .lb-row.highlight { background: #ecfeff; border-left: 5px solid var(--accent); }
+
+        /* Modal */
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); z-index: 2000; display: flex; align-items: flex-end;
+            backdrop-filter: blur(4px);
+        }
+        .modal-content {
+            background: var(--surface); width: 100%; border-radius: 24px 24px 0 0;
+            padding: 30px 25px; max-height: 85vh; overflow-y: auto; animation: slideUp 0.3s;
+        }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+        /* Nav */
+        .nav {
+            position: fixed; bottom: 0; width: 100%; background: var(--surface);
+            border-top: 1px solid #e2e8f0; padding: 10px 0; display: flex; justify-content: space-around; z-index: 500;
+        }
+        .nav-item { color: #94a3b8; font-size: 0.65rem; font-weight: 700; display: flex; flex-direction: column; align-items: center; width: 20%; text-transform: uppercase; letter-spacing: 0.5px; }
+        .nav-item.active { color: var(--primary); }
+        .nav-icon { font-size: 1.4rem; margin-bottom: 4px; }
+
+        /* Confetti */
+        .confetti { position: fixed; width: 8px; height: 8px; animation: fall linear forwards; z-index: 9999; }
+        @keyframes fall { to { transform: translateY(100vh) rotate(720deg); } }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-glass fade-in">
+            <h1 style="margin:0; font-size:2.5rem; letter-spacing: -1px;">Bridge</h1>
+            <p style="opacity:0.9; font-size: 0.9rem; margin-top:5px;">Closing the Gap</p>
+            <div style="height: 1px; background: rgba(255,255,255,0.3); margin: 20px 0;"></div>
+            <input type="text" id="username" class="login-input" placeholder="Enter Your Name" autocomplete="off">
+            <button class="btn-glow" onclick="app.login()">Start Demo</button>
+            <p style="font-size:0.75rem; opacity:0.6; margin-top:20px;">Adwiteeya 3.0 Submission</p>
+        </div>
+    </div>
+
+    <div id="news-modal" class="modal hidden" onclick="app.closeModal(event)">
+        <div class="modal-content">
+            <div style="width:40px; height:5px; background:#e2e8f0; border-radius:10px; margin:0 auto 20px;"></div>
+            <span id="m-tag" class="tag">TAG</span>
+            <h2 id="m-title" style="margin: 15px 0; font-size: 1.3rem; line-height:1.4;">Title</h2>
+            <div id="m-body" style="line-height:1.7; color:#334155; font-size:1rem;"></div>
+            <button onclick="document.getElementById('news-modal').classList.add('hidden')" style="width:100%; margin-top:25px; padding:15px; background:var(--primary); color:white; border:none; border-radius:12px; font-weight:bold;">Close Brief</button>
+        </div>
+    </div>
+
+    <div id="app" class="hidden">
+        <header>
+            <div>
+                <h2 id="u-name" style="margin:0; font-size:1.1rem;">Student</h2>
+                <span class="logout-link" onclick="app.logout()">Log Out</span>
+            </div>
+            <div class="xp-pill">⚡ <span id="u-score">0</span> XP</div>
+        </header>
+
+        <div id="tab-briefs" class="container fade-in">
+            <div class="section-header"><span>📅</span> Daily Briefs • Dec 2025</div>
+            <div id="news-feed"></div>
+        </div>
+
+        <div id="tab-cases" class="container hidden fade-in">
+            <div class="section-header"><span>💼</span> Practical Scenarios</div>
+            <div class="domain-scroll" style="margin-bottom:20px;">
+                <div class="chip active" onclick="app.renderCases('Marketing')">Marketing</div>
+                <div class="chip" onclick="app.renderCases('Finance')">Finance</div>
+                <div class="chip" onclick="app.renderCases('HR')">HR</div>
+                <div class="chip" onclick="app.renderCases('Operations')">Ops</div>
+            </div>
+            <div id="cases-feed"></div>
+        </div>
+
+        <div id="tab-sprints" class="container hidden fade-in">
+            <div class="section-header"><span>🎮</span> Gamified Sprints</div>
+            <div class="domain-scroll">
+                <div class="chip active" onclick="app.setDomain('Marketing')">Marketing</div>
+                <div class="chip" onclick="app.setDomain('Finance')">Finance</div>
+                <div class="chip" onclick="app.setDomain('HR')">HR</div>
+                <div class="chip" onclick="app.setDomain('Operations')">Ops</div>
+            </div>
+
+            <div class="q-card">
+                <h3 id="q-text" style="font-size:1.2rem; margin-bottom:25px; line-height:1.4;">Loading Sprint...</h3>
+                <div id="q-opts"></div>
+                <button id="btn-next" class="hidden" style="width:100%; padding:15px; margin-top:20px; background:var(--text-main); color:white; border:none; border-radius:12px; font-weight:bold; cursor:pointer;" onclick="app.nextQuestion()">Next Question ➜</button>
+            </div>
+        </div>
+
+        <div id="tab-rank" class="container hidden fade-in">
+            <div class="section-header"><span>🏆</span> Batch Leaderboard</div>
+            <div style="background:white; border-radius:16px; box-shadow:0 4px 15px rgba(0,0,0,0.05); overflow:hidden;" id="lb-list"></div>
+        </div>
+
+        <div id="tab-vision" class="container hidden fade-in">
+            <div class="section-header"><span>🚀</span> Future Roadmap (2026-27)</div>
+            
+            <div class="roadmap-card">
+                <h2 style="margin-top:0;">AI Roleplay Bots</h2>
+                <p style="opacity:0.8; line-height:1.6;">Practice salary negotiations and conflict resolution with our AI-powered HR Manager bot.</p>
+                <div style="margin-top:15px; font-size:0.8rem; font-weight:bold; color:var(--accent);">Q3 2026 Release</div>
+            </div>
+
+            <div class="roadmap-card" style="background: linear-gradient(135deg, #0f172a, #334155);">
+                <h2 style="margin-top:0;">VR Industrial Visits</h2>
+                <p style="opacity:0.8; line-height:1.6;">Virtual Reality tours of manufacturing plants for Operations students to understand assembly lines.</p>
+                <div style="margin-top:15px; font-size:0.8rem; font-weight:bold; color:var(--accent);">2027 Release</div>
+            </div>
+        </div>
+    </div>
+
+    <nav class="nav hidden" id="navbar">
+        <div class="nav-item active" onclick="app.switchTab('briefs', this)"><span class="nav-icon">📰</span>Briefs</div>
+        <div class="nav-item" onclick="app.switchTab('cases', this)"><span class="nav-icon">💼</span>Cases</div>
+        <div class="nav-item" onclick="app.switchTab('sprints', this)"><span class="nav-icon">🎮</span>Quiz</div>
+        <div class="nav-item" onclick="app.switchTab('rank', this)"><span class="nav-icon">🏆</span>Rank</div>
+        <div class="nav-item" onclick="app.switchTab('vision', this)"><span class="nav-icon">🚀</span>Vision</div>
+    </nav>
+
+    <script>
+        const app = {
+            user: "Student",
+            score: 0,
+            domain: "Marketing",
+            
+            // TEAMMATES
+            teammates: [
+                { name: "Raj Verma", score: 450 },
+                { name: "Jyotirmaya", score: 380 },
+                { name: "Tannay", score: 300 },
+                { name: "Kushagra", score: 150 },
+                { name: "Saurabh", score: 100 }
+            ],
+
+            // NEWS DATA
+            news: [
+                { tag: "FINANCE", title: "Sensex crosses 92,000 as FII inflows hit record", body: "The Indian stock market made history today as the Sensex crossed the 92,000 mark. Analysts credit the surge to massive foreign institutional investments (FII) in the banking and renewable energy sectors in Q4 2025. This 12% growth signals strong investor confidence in India's $5 Trillion economy roadmap." },
+                { tag: "OPS", title: "Blinkit starts drone delivery pilots", body: "Quick Commerce giant Blinkit has received DGCA approval to test drone deliveries in select societies in Gurgaon. This move aims to reduce the 10-minute delivery promise to just 6 minutes and bypass peak traffic. Operations managers predict a 40% drop in last-mile logistics costs." },
+                { tag: "HR", title: "IT firms mandate 4-day office week", body: "As the hybrid model evolves, a new NASSCOM report suggests that major IT players like TCS are standardizing a '4-Days-In-Office' policy starting Jan 2026. HR departments are redesigning office spaces to focus on collaboration rather than cubicles." },
+                { tag: "MKT", title: "Brands shift budget to 'AI Influencers'", body: "Marketing strategies are shifting as Meta's new tool allows brands to create hyper-realistic AI influencers for ads. Early adopters have reported a 30% higher engagement rate compared to traditional celebrity endorsements." }
+            ],
+
+            // CASE STUDIES
+            cases: {
+                Marketing: [
+                    { title: "Zomato Gold Psychology", desc: "Why do people buy Gold membership? The 'Sunk Cost Fallacy'. Once paid, you feel compelled to order more to recover the cost." },
+                    { title: "Starbucks: Third Place", desc: "Starbucks doesn't sell coffee; they sell a 'Third Place' between home and work. This allows premium pricing for a commodity." }
+                ],
+                Finance: [
+                    { title: "Profit vs Cash Flow", desc: "A company showed ₹10Cr profit but went bankrupt. Why? All profit was in 'Accounts Receivable'. Cash is King." },
+                    { title: "Subscription Valuation", desc: "Adobe loves subscriptions because predictable Monthly Recurring Revenue (MRR) increases company valuation." }
+                ],
+                HR: [
+                    { title: "Netflix Unlimited Leave", desc: "Result? People took LESS leave. Psychology: Without a quota, employees felt guilty taking off." },
+                    { title: "The Toxic Performer", desc: "Firing a rude top salesperson dropped sales initially, but team morale rose, reducing turnover costs." }
+                ],
+                Operations: [
+                    { title: "Toyota's Andon Cord", desc: "Any worker can stop the assembly line if they see a defect. It costs money to stop, but saves millions in recalls." },
+                    { title: "Cross-Docking", desc: "Walmart moves goods from inbound to outbound trucks without storage. Eliminates warehousing costs." }
+                ]
+            },
+
+            // QUESTION BANK
+            questions: {
+                Marketing: [
+                    { q: "Which pricing strategy involves setting a high price for a new unique product?", opts: ["Price Skimming", "Penetration", "Cost-Plus"], ans: 0 },
+                    { q: "In the 4Ps, 'Place' refers to:", opts: ["Distribution Channels", "Promotion", "Price"], ans: 0 },
+                    { q: "What does SEO stand for?", opts: ["Search Engine Optimization", "Sales Engine Ops", "Site External Org"], ans: 0 },
+                    { q: "A 'Call to Action' (CTA) is designed to:", opts: ["Provoke immediate response", "Educate the user", "Entertain"], ans: 0 },
+                    { q: "Targeting a very specific, small market segment is called:", opts: ["Niche Marketing", "Mass Marketing", "Global Marketing"], ans: 0 },
+                    { q: "The 'A' in the AIDA model stands for:", opts: ["Attention", "Action", "Attitude"], ans: 0 },
+                    { q: "Which is an example of 'Below the Line' (BTL) marketing?", opts: ["Direct Mail / Pamphlets", "TV Commercial", "Billboard"], ans: 0 },
+                    { q: "SWOT analysis stands for Strengths, Weaknesses, Opportunities, and:", opts: ["Threats", "Time", "Technology"], ans: 0 },
+                    { q: "If Coke buys a bottle manufacturing plant, this is:", opts: ["Backward Integration", "Forward Integration", "Horizontal Integration"], ans: 0 },
+                    { q: "Dividing a market into distinct groups of buyers is called:", opts: ["Segmentation", "Targeting", "Positioning"], ans: 0 },
+                    { q: "Which color is most associated with urgency in marketing?", opts: ["Red", "Blue", "Green"], ans: 0 },
+                    { q: "What is 'Churn Rate'?", opts: ["% of customers leaving", "% of new customers", "Growth Rate"], ans: 0 },
+                    { q: "A product with high market share in a low growth market is a:", opts: ["Cash Cow", "Star", "Dog"], ans: 0 },
+                    { q: "Selling a razor cheap but blades expensive is:", opts: ["Razor-Blade Model", "Freemium", "Subscription"], ans: 0 },
+                    { q: "User-Generated Content (UGC) includes:", opts: ["Customer Reviews", "TV Ads", "Company Blogs"], ans: 0 },
+                    { q: "Which P covers 'Public Relations'?", opts: ["Promotion", "Product", "Place"], ans: 0 },
+                    { q: "B2B stands for:", opts: ["Business to Business", "Brand to Business", "Back to Basics"], ans: 0 },
+                    { q: "What is 'Viral Marketing'?", opts: ["Spreads via social sharing", "Spreads via TV", "Spreads via Email only"], ans: 0 },
+                    { q: "Lifetime Value (LTV) measures:", opts: ["Total profit from a customer", "Customer age", "Product life"], ans: 0 },
+                    { q: "Which is an example of a 'Loss Leader'?", opts: ["Cheap milk to draw shoppers", "Luxury watch", "Exclusive car"], ans: 0 }
+                ],
+                Finance: [
+                    { q: "Assets - Liabilities = ?", opts: ["Equity", "Revenue", "Debt"], ans: 0 },
+                    { q: "A 'Bear Market' means prices are?", opts: ["Falling", "Rising", "Stable"], ans: 0 },
+                    { q: "ROI stands for?", opts: ["Return on Investment", "Rate of Inflation", "Risk of Interest"], ans: 0 },
+                    { q: "High Profit but No Cash means:", opts: ["High Accounts Receivable", "High Cash Sales", "Low Inventory"], ans: 0 },
+                    { q: "Which ratio measures short-term liquidity?", opts: ["Current Ratio", "Debt-Equity Ratio", "P/E Ratio"], ans: 0 },
+                    { q: "EBITDA stands for Earnings Before Interest, Taxes, Depreciation, and:", opts: ["Amortization", "Assets", "Auditing"], ans: 0 },
+                    { q: "Which is a Fixed Asset?", opts: ["Machinery", "Cash", "Inventory"], ans: 0 },
+                    { q: "The cost of borrowing money is called:", opts: ["Interest", "Dividend", "Equity"], ans: 0 },
+                    { q: "IPO stands for:", opts: ["Initial Public Offering", "Indian Public Office", "Internal Profit Org"], ans: 0 },
+                    { q: "Which financial statement shows Profit & Loss?", opts: ["Income Statement", "Balance Sheet", "Cash Flow"], ans: 0 },
+                    { q: "What is 'Capex'?", opts: ["Capital Expenditure", "Cash Expenditure", "Current Expense"], ans: 0 },
+                    { q: "Diversification helps reduce:", opts: ["Risk", "Profit", "Taxes"], ans: 0 },
+                    { q: "A 'Blue Chip' company is:", opts: ["Reliable and profitable", "New and risky", "Bankrupt"], ans: 0 },
+                    { q: "Working Capital = Current Assets - ?", opts: ["Current Liabilities", "Fixed Assets", "Long-term Debt"], ans: 0 },
+                    { q: "What is 'Collateral'?", opts: ["Asset pledged for loan", "Interest rate", "Bank fee"], ans: 0 },
+                    { q: "Which is an intangible asset?", opts: ["Patent / Brand", "Building", "Truck"], ans: 0 },
+                    { q: "Top line refers to:", opts: ["Revenue", "Net Profit", "EBITDA"], ans: 0 },
+                    { q: "Bottom line refers to:", opts: ["Net Profit", "Revenue", "Gross Margin"], ans: 0 },
+                    { q: "CAGR stands for:", opts: ["Compound Annual Growth Rate", "Calculated Annual Gross Return", "Common Asset Growth Rate"], ans: 0 },
+                    { q: "A zero-coupon bond pays:", opts: ["No Interest", "High Interest", "Variable Interest"], ans: 0 }
+                ],
+                HR: [
+                    { q: "Maslow's highest need is?", opts: ["Self-Actualization", "Safety", "Social"], ans: 0 },
+                    { q: "Attrition refers to?", opts: ["Employee Turnover", "Hiring", "Training"], ans: 0 },
+                    { q: "Onboarding is for?", opts: ["New Hires", "Exiting Staff", "Managers"], ans: 0 },
+                    { q: "360 Feedback includes?", opts: ["Peers & Boss", "Only Boss", "Only Self"], ans: 0 },
+                    { q: "Which is an Intrinsic Reward?", opts: ["Job Satisfaction", "Salary", "Bonus"], ans: 0 },
+                    { q: "KPI stands for:", opts: ["Key Performance Indicator", "Key Person Index", "Knowledge Power Index"], ans: 0 },
+                    { q: "Glass Ceiling refers to:", opts: ["Invisible barrier for women/minorities", "Transparent office", "High salary"], ans: 0 },
+                    { q: "Exit Interview is conducted when:", opts: ["Employee leaves", "Employee joins", "Project ends"], ans: 0 },
+                    { q: "Theory X assumes employees are:", opts: ["Lazy", "Motivated", "Creative"], ans: 0 },
+                    { q: "Theory Y assumes employees are:", opts: ["Self-motivated", "Lazy", "Needs control"], ans: 0 },
+                    { q: "KSA stands for:", opts: ["Knowledge, Skills, Abilities", "Key Strategic Areas", "Known Standard Assets"], ans: 0 },
+                    { q: "Headhunting is used for:", opts: ["Senior/Exec roles", "Interns", "Blue collar workers"], ans: 0 },
+                    { q: "Severance Pay is given during:", opts: ["Layoffs", "Hiring", "Promotion"], ans: 0 },
+                    { q: "HRBP stands for:", opts: ["HR Business Partner", "HR Best Practice", "Human Resource Base Plan"], ans: 0 },
+                    { q: "Which act covers Sexual Harassment in India?", opts: ["POSH Act", "Factories Act", "Wages Act"], ans: 0 },
+                    { q: "Blue-collar workers usually perform:", opts: ["Manual labor", "Desk jobs", "Management"], ans: 0 },
+                    { q: "White-collar workers usually perform:", opts: ["Desk/Admin jobs", "Manual labor", "Factory work"], ans: 0 },
+                    { q: "Upskilling means:", opts: ["Teaching new skills", "Firing employees", "Increasing salary"], ans: 0 },
+                    { q: "A 'Pink Slip' implies:", opts: ["Termination", "Promotion", "Bonus"], ans: 0 },
+                    { q: "ESOP stands for:", opts: ["Employee Stock Option Plan", "Employee Salary Option Plan", "Essential Standard Op Procedure"], ans: 0 }
+                ],
+                Operations: [
+                    { q: "JIT stands for?", opts: ["Just In Time", "Jump In Time", "Job In Tech"], ans: 0 },
+                    { q: "Kaizen means?", opts: ["Continuous Improvement", "Big Change", "Stop Work"], ans: 0 },
+                    { q: "A Bottleneck is?", opts: ["Slowest Step", "Fastest Step", "First Step"], ans: 0 },
+                    { q: "Six Sigma reduces?", opts: ["Defects", "Staff", "Speed"], ans: 0 },
+                    { q: "FIFO stands for:", opts: ["First In First Out", "Fast In Fast Out", "First Input First Output"], ans: 0 },
+                    { q: "Supply Chain ends with:", opts: ["Customer", "Manufacturer", "Distributor"], ans: 0 },
+                    { q: "Total Quality Management (TQM) focuses on:", opts: ["Customer Satisfaction", "Cost Cutting", "Speed only"], ans: 0 },
+                    { q: "Kanban is a system using:", opts: ["Visual Cards", "Bells", "Emails"], ans: 0 },
+                    { q: "Inventory Turnover Ratio measures:", opts: ["How fast stock is sold", "How much stock is lost", "Warehouse size"], ans: 0 },
+                    { q: "Lead Time is:", opts: ["Time from order to delivery", "Time to manufacture", "Time to design"], ans: 0 },
+                    { q: "Which chart is used for Project Scheduling?", opts: ["Gantt Chart", "Pie Chart", "Bar Graph"], ans: 0 },
+                    { q: "Make or Buy decision refers to:", opts: ["Outsourcing vs In-house", "Marketing vs Sales", "Hiring vs Firing"], ans: 0 },
+                    { q: "Pareto Principle is also known as:", opts: ["80/20 Rule", "50/50 Rule", "90/10 Rule"], ans: 0 },
+                    { q: "Lean Manufacturing aims to eliminate:", opts: ["Waste", "Jobs", "Machines"], ans: 0 },
+                    { q: "Which is NOT a type of inventory?", opts: ["Machinery", "Raw Material", "Work in Progress"], ans: 0 },
+                    { q: "Cross-docking eliminates the need for:", opts: ["Long-term storage", "Trucks", "Packaging"], ans: 0 },
+                    { q: "RFID stands for:", opts: ["Radio Frequency Identification", "Rapid Frequency ID", "Remote Frequency ID"], ans: 0 },
+                    { q: "Batch production means producing in:", opts: ["Groups", "Singles", "Continuous flow"], ans: 0 },
+                    { q: "Capacity Planning determines:", opts: ["Max production output", "Max sales", "Max profit"], ans: 0 },
+                    { q: "QA stands for:", opts: ["Quality Assurance", "Quick Action", "Quantity Analysis"], ans: 0 }
+                ]
+            },
+
+            // --- APP FUNCTIONS ---
+            
+            // Runs automatically when page loads
+            init: function() {
+                const savedUser = localStorage.getItem('bridge_user');
+                const savedScore = localStorage.getItem('bridge_score');
+
+                if (savedUser) {
+                    this.user = savedUser;
+                    this.score = savedScore ? parseInt(savedScore) : 0;
+                    this.showMainUI();
+                } else {
+                    // Stay on login screen
+                }
+            },
+
+            login: function() {
+                const name = document.getElementById('username').value;
+                if(!name) return alert("Enter name!");
+                
+                this.user = name;
+                this.score = 0; // New user starts at 0
+                this.saveState();
+                this.showMainUI();
+            },
+
+            logout: function() {
+                localStorage.clear();
+                location.reload();
+            },
+
+            saveState: function() {
+                localStorage.setItem('bridge_user', this.user);
+                localStorage.setItem('bridge_score', this.score);
+            },
+
+            showMainUI: function() {
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('app').classList.remove('hidden');
+                document.getElementById('navbar').classList.remove('hidden');
+                document.getElementById('u-name').innerText = this.user;
+                document.getElementById('u-score').innerText = this.score;
+
+                this.renderNews();
+                this.renderCases('Marketing');
+                this.setDomain('Marketing');
+                this.renderRank();
+            },
+
+            // NEWS RENDERER
+            renderNews: function() {
+                const feed = document.getElementById('news-feed');
+                feed.innerHTML = ''; // Clear prev
+                this.news.forEach(n => {
+                    const el = document.createElement('div');
+                    el.className = 'news-card';
+                    el.innerHTML = `<span class="tag">${n.tag}</span><h3 style="margin:8px 0; font-size:1.1rem;">${n.title}</h3><div style="font-size:0.8rem; color:#64748b; font-weight:600;">Tap to read Brief ➜</div>`;
+                    el.onclick = () => {
+                        document.getElementById('m-tag').innerText = n.tag;
+                        document.getElementById('m-title').innerText = n.title;
+                        document.getElementById('m-body').innerText = n.body;
+                        document.getElementById('news-modal').classList.remove('hidden');
+                    }
+                    feed.appendChild(el);
+                });
+            },
+
+            // CASES RENDERER
+            renderCases: function(d) {
+                document.querySelectorAll('#tab-cases .chip').forEach(c => {
+                    c.classList.remove('active');
+                    if(c.innerText === d) c.classList.add('active');
+                });
+                const feed = document.getElementById('cases-feed');
+                feed.innerHTML = '';
+                this.cases[d].forEach(c => {
+                    const el = document.createElement('div');
+                    el.className = 'case-card';
+                    el.innerHTML = `<div class="case-head"><span>${c.title}</span></div><div class="case-body">${c.desc}</div>`;
+                    feed.appendChild(el);
+                });
+            },
+
+            // QUIZ LOGIC
+            setDomain: function(d) {
+                this.domain = d;
+                document.querySelectorAll('#tab-sprints .chip').forEach(c => {
+                    c.classList.remove('active');
+                    if(c.innerText === d) c.classList.add('active');
+                });
+                this.nextQuestion();
+            },
+
+            nextQuestion: function() {
+                const bank = this.questions[this.domain];
+                // Randomly pick one from the 20 available
+                const q = bank[Math.floor(Math.random() * bank.length)];
+                
+                document.getElementById('q-text').innerText = q.q;
+                document.getElementById('btn-next').classList.add('hidden');
+                
+                const div = document.getElementById('q-opts');
+                div.innerHTML = '';
+                q.opts.forEach((o, i) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'opt-btn';
+                    btn.innerText = o;
+                    btn.onclick = () => {
+                        if(btn.disabled) return;
+                        Array.from(div.children).forEach(b => b.disabled = true);
+                        if(i === q.ans) {
+                            btn.classList.add('correct');
+                            this.score += 50;
+                            document.getElementById('u-score').innerText = this.score;
+                            this.saveState(); // Save Score
+                            this.celebrate();
+                            this.renderRank(); 
+                            setTimeout(() => this.nextQuestion(), 1500);
+                        } else {
+                            btn.classList.add('wrong');
+                            document.getElementById('btn-next').classList.remove('hidden');
+                        }
+                    };
+                    div.appendChild(btn);
+                });
+            },
+
+            renderRank: function() {
+                let list = [...this.teammates, { name: this.user + " (You)", score: this.score }];
+                list.sort((a, b) => b.score - a.score);
+
+                const div = document.getElementById('lb-list');
+                div.innerHTML = '';
+                list.forEach((p, i) => {
+                    const isMe = p.name.includes("(You)");
+                    div.innerHTML += `
+                        <div class="lb-row ${isMe ? 'highlight' : ''}">
+                            <div style="font-weight:600;"><span style="color:#94a3b8; font-weight:800; margin-right:10px;">#${i+1}</span> ${p.name}</div>
+                            <div style="font-weight:700; color:var(--primary);">${p.score} XP</div>
+                        </div>
+                    `;
+                });
+            },
+
+            switchTab: function(t, el) {
+                document.querySelectorAll('.container').forEach(c => c.classList.add('hidden'));
+                document.getElementById('tab-'+t).classList.remove('hidden');
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                el.classList.add('active');
+            },
+
+            closeModal: function(e) { if(e.target.id === 'news-modal') e.target.classList.add('hidden'); },
+
+            celebrate: function() {
+                for(let i=0; i<30; i++) {
+                    const c = document.createElement('div');
+                    c.className = 'confetti';
+                    c.style.left = Math.random()*100+'vw';
+                    c.style.backgroundColor = ['#06b6d4','#4f46e5','#ef4444','#10b981'][Math.floor(Math.random()*4)];
+                    c.style.animationDuration = Math.random()*2+1+'s';
+                    document.body.appendChild(c);
+                    setTimeout(()=>c.remove(), 3000);
+                }
+            }
+        };
+
+        // Initialize on load
+        window.onload = () => app.init();
+    </script>
+</body>
+</html>
